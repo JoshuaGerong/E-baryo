@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>E-BARYO Mobile | Barangay Lapasan Resident Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              bg: '#0b0f19',
+              card: '#1e2638',
+              surface: '#141c2e',
+              border: '#2a3449',
+              accent: '#0ea5e9'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #030712;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    
+    .glass-card-blue {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(14, 165, 233, 0.95) 100%);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.35);
+    }
+
+    .gender-btn.selected-male {
+      background-color: rgba(14, 165, 233, 0.2);
+      border-color: #0ea5e9;
+      color: #38bdf8;
+    }
+
+    .gender-btn.selected-female {
+      background-color: rgba(236, 72, 153, 0.2);
+      border-color: #ec4899;
+      color: #f472b6;
+    }
+
+    /* Scrollbar behavior */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #2a3449; border-radius: 4px; }
+
+    /* Bottom tab active states */
+    .tab-item.active-tab {
+      color: #38bdf8;
+    }
+    .tab-item.active-tab i {
+      transform: translateY(-2px);
+      color: #38bdf8;
+    }
+
+    /* Print certificate styling */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-certificate, #printable-certificate * { visibility: visible; }
+      #printable-certificate { position: absolute; left: 0; top: 0; width: 100%; color: #000; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 antialiased">
+
+  <!-- ==================== MOBILE PHONE BEZEL WRAPPER ==================== -->
+  <div class="w-full sm:max-w-[430px] h-screen sm:h-[880px] sm:max-h-[94vh] sm:rounded-[44px] sm:border-[8px] sm:border-slate-800 bg-[#0b0f19] flex flex-col relative overflow-hidden shadow-2xl sm:shadow-sky-950/40">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="absolute top-3 left-3 right-3 z-50 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+      <div class="bg-slate-900/95 border border-sky-500/50 text-white p-3.5 rounded-2xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+        <div id="toast-icon" class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 text-sm">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 id="toast-title" class="text-[11px] font-bold text-sky-400 uppercase tracking-wider">Notification</h4>
+          <p id="toast-message" class="text-xs text-gray-200 truncate mt-0.5">Operation completed successfully.</p>
+        </div>
+        <button onclick="hideToast()" class="text-gray-400 hover:text-white text-xs p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. AUTHENTICATION SCREENS ==================== -->
+    <div id="auth-container" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto bg-gradient-to-b from-[#0b0f19] via-[#111827] to-[#1e1b4b]">
+      
+      <!-- Brand Logo Header -->
+      <div class="text-center pt-4 space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white mx-auto shadow-lg shadow-sky-500/25">
+          <i class="fa-solid fa-house-flag text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">E-BARYO</h1>
+        <p class="text-xs text-sky-400 font-medium">Barangay Lapasan Resident Portal</p>
+      </div>
+
+      <!-- Auth Form Container Card -->
+      <div class="bg-[#1e2638] border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-5 my-auto">
+        
+        <!-- Login / Register Toggle Pills -->
+        <div class="flex bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+          <button id="auth-btn-login" onclick="switchAuthView('login')" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all text-white bg-sky-600 shadow-md">
+            Log In
+          </button>
+          <button id="auth-btn-register" onclick="switchAuthView('register')" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all text-gray-400 hover:text-white">
+            Register
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="auth-form-login" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Resident ID / Mobile / Email</label>
+            <div class="relative">
+              <i class="fa-solid fa-user-shield absolute left-3.5 top-3 text-gray-400 text-xs"></i>
+              <input type="text" id="login-id" value="BL-2026-8849" placeholder="e.g. BL-2026-8849 or email" required
+                class="w-full bg-[#141c2e] border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-500 transition" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-gray-400 text-xs"></i>
+              <input type="password" id="login-pass" value="password123" placeholder="••••••••••••" required
+                class="w-full bg-[#141c2e] border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-500 transition" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-gray-400 pt-0.5">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" checked class="rounded bg-slate-800 border-slate-700 text-sky-500">
+              <span class="text-[11px]">Remember me</span>
+            </label>
+            <a href="#" onclick="switchAuthView('forgot'); return false;" class="text-[11px] text-sky-400 hover:underline">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <span>Log In to Portal</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="auth-form-register" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">First Name *</label>
+              <input type="text" id="reg-fname" value="Athea" placeholder="First Name" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Last Name *</label>
+              <input type="text" id="reg-lname" value="Salinas" placeholder="Last Name" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+
+          <!-- GENDER SELECTION TOGGLE BUTTONS -->
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-300 mb-1">Gender *</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="reg-gender-male" onclick="setRegGender('Male')" class="gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold text-gray-400 transition">
+                <i class="fa-solid fa-mars text-sky-400"></i>
+                <span>Male</span>
+              </button>
+              <button type="button" id="reg-gender-female" onclick="setRegGender('Female')" class="gender-btn selected-female flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold transition">
+                <i class="fa-solid fa-venus text-pink-400"></i>
+                <span>Female</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Zone / Purok *</label>
+              <select id="reg-zone" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+                <option value="Zone 1, Lapasan">Zone 1, Lapasan</option>
+                <option value="Zone 2, Lapasan">Zone 2, Lapasan</option>
+                <option value="Zone 3, Lapasan">Zone 3, Lapasan</option>
+                <option value="Zone 4, Lapasan" selected>Zone 4, Lapasan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Mobile Number *</label>
+              <input type="tel" id="reg-phone" value="0917-882-9102" placeholder="0917-000-0000" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-300 mb-1">Password *</label>
+            <input type="password" id="reg-pass" value="password123" placeholder="••••••••••••" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+
+          <div class="flex items-start gap-2 text-[10px] text-gray-400 pt-0.5">
+            <input type="checkbox" required class="mt-0.5 rounded bg-slate-800 border-slate-700 text-sky-500">
+            <span>I certify that I am a resident of Barangay Lapasan and accept terms.</span>
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/20 transition">
+            Create Resident Account
+          </button>
+        </form>
+
+        <!-- FORGOT PASSWORD FORM -->
+        <form id="auth-form-forgot" onsubmit="handleForgot(event)" class="hidden space-y-4">
+          <div class="text-center space-y-1">
+            <h3 class="text-sm font-bold text-white">Reset Account Password</h3>
+            <p class="text-[11px] text-gray-400">Enter your registered mobile or email to receive password recovery code.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Mobile Number or Email</label>
+            <input type="text" placeholder="e.g. 0917-882-9102" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white" />
+          </div>
+
+          <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider">
+            Send Recovery Code
+          </button>
+
+          <button type="button" onclick="switchAuthView('login')" class="w-full text-center text-xs text-gray-400 hover:text-white pt-1">
+            Back to Login
+          </button>
+        </form>
+
+      </div>
+
+      <!-- Auth Footer -->
+      <div class="text-center text-[10px] text-gray-500 pb-2">
+        <span>Barangay Lapasan Digital Government • E-Baryo v2.4</span>
+      </div>
+
+    </div>
+
+    <!-- ==================== 2. MAIN RESIDENT PORTAL APP SHELL ==================== -->
+    <div id="main-app" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#0b0f19]">
+      
+      <!-- STICKY TOP APP BAR -->
+      <header class="bg-[#141c2e]/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between shrink-0 z-30">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-sky-500/20">
+            <i class="fa-solid fa-house-flag"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-extrabold text-white leading-none">E-BARYO</h1>
+            <p class="text-[9px] text-sky-400 font-medium">Barangay Lapasan Services</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openModal('modal-hotlines')" class="w-8 h-8 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-phone"></i>
+          </button>
+          <button onclick="showToast('You have 1 new announcement from SK Lapasan', 'info')" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-gray-300 flex items-center justify-center text-xs relative">
+            <i class="fa-solid fa-bell"></i>
+            <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SCROLLABLE PORTRAIT VIEWPORT CONTAINER -->
+      <main class="flex-1 overflow-y-auto p-4 space-y-5">
+
+        <!-- ==================== TAB 1: HOME ==================== -->
+        <section id="tab-home" class="space-y-4">
+          
+          <!-- Greeting Card -->
+          <div class="flex items-center justify-between bg-gradient-to-r from-slate-900 via-[#1e2638] to-slate-900 border border-slate-800 p-4 rounded-2xl">
+            <div>
+              <span class="text-[10px] font-semibold text-sky-400 uppercase tracking-wider">Welcome Back</span>
+              <h2 id="home-greeting-name" class="text-base font-bold text-white mt-0.5">Athea Salinas</h2>
+              <p id="home-greeting-zone" class="text-[11px] text-gray-400">Zone 4 • Lapasan, CDO</p>
+            </div>
+            <button onclick="switchTab('request')" class="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold px-3 py-2 rounded-xl text-[11px] flex items-center gap-1.5 shadow-md shadow-sky-500/20">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>New Request</span>
+            </button>
+          </div>
+
+          <!-- DIGITAL RESIDENT ID CARD (FIGMA DESIGN) -->
+          <div class="relative overflow-hidden rounded-2xl glass-card-blue p-4 text-white border border-white/20 shadow-xl">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-white/20 border border-white/30 flex items-center justify-center text-white text-sm font-bold">
+                  <i class="fa-solid fa-city"></i>
+                </div>
+                <div>
+                  <h3 class="text-[9px] uppercase tracking-widest font-extrabold text-blue-100">Republic of the Philippines</h3>
+                  <h4 class="text-[11px] font-extrabold leading-tight">BARANGAY LAPASAN RESIDENT ID</h4>
+                </div>
+              </div>
+              <span class="bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                <i class="fa-solid fa-shield-check"></i> VERIFIED
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <!-- Avatar & Resident Information -->
+              <div class="flex items-center gap-3">
+                <div id="card-avatar-bg" class="w-14 h-14 rounded-xl bg-slate-900/60 border-2 border-white/40 flex items-center justify-center text-xl font-bold text-sky-200 shrink-0">
+                  <span id="card-avatar-icon"><i class="fa-solid fa-user-large"></i></span>
+                </div>
+                <div class="space-y-0.5">
+                  <p class="text-[9px] uppercase text-blue-200 tracking-wider">Full Resident Name</p>
+                  <h3 id="card-resident-name" class="text-sm font-extrabold leading-tight tracking-wide">ATHEA SALINAS</h3>
+                  <div class="flex items-center gap-2 text-[10px] text-blue-100 pt-0.5">
+                    <span id="card-zone-badge" class="bg-white/15 px-1.5 py-0.5 rounded">Zone 4</span>
+                    <span id="card-gender-badge" class="bg-white/15 px-1.5 py-0.5 rounded">Female</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tap QR Button -->
+              <div onclick="openModal('modal-qr')" class="bg-white p-1.5 rounded-xl shadow cursor-pointer hover:scale-105 transition text-center shrink-0">
+                <svg class="w-12 h-12 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+                  <path d="M0,0 h35 v35 h-35 z M10,10 v15 h15 v-15 z M65,0 h35 v35 h-35 z M75,10 v15 h15 v-15 z M0,65 h35 v35 h-35 z M10,75 v15 h15 v-15 z M45,10 h10 v10 h-10 z M45,35 h20 v10 h-20 z M35,65 h10 v20 h-10 z M65,65 h15 v10 h-15 z M85,75 h15 v25 h-15 z M50,85 h25 v15 h-25 z" />
+                </svg>
+                <span class="text-[8px] font-bold text-slate-800 block mt-0.5">TAP QR</span>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] text-blue-100 font-mono">
+              <span>ID: <strong id="card-id-num">BL-2026-8849</strong></span>
+              <span>Barangay Lapasan, CDO</span>
+            </div>
+          </div>
+
+          <!-- 2x2 QUICK ACTION GRID -->
+          <div>
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              
+              <button onclick="quickRequest('Barangay Clearance')" class="bg-[#1e2638] hover:bg-slate-800 border border-slate-800 p-3.5 rounded-2xl text-left transition group">
+                <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition">
+                  <i class="fa-solid fa-file-contract"></i>
+                </div>
+                <h4 class="text-xs font-bold text-white">Barangay Clearance</h4>
+                <p class="text-[10px] text-gray-400 mt-0.5">Work & ID Purpose</p>
+              </button>
+
+              <button onclick="quickRequest('Certificate of Residency')" class="bg-[#1e2638] hover:bg-slate-800 border border-slate-800 p-3.5 rounded-2xl text-left transition group">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition">
+                  <i class="fa-solid fa-house-user"></i>
+                </div>
+                <h4 class="text-xs font-bold text-white">Residency Cert</h4>
+                <p class="text-[10px] text-gray-400 mt-0.5">Address Verification</p>
+              </button>
+
+              <button onclick="switchTab('track')" class="bg-[#1e2638] hover:bg-slate-800 border border-slate-800 p-3.5 rounded-2xl text-left transition group">
+                <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <h4 class="text-xs font-bold text-white">Track Requests</h4>
+                <p class="text-[10px] text-gray-400 mt-0.5">Live Status Steps</p>
+              </button>
+
+              <button onclick="openModal('modal-hotlines')" class="bg-[#1e2638] hover:bg-slate-800 border border-slate-800 p-3.5 rounded-2xl text-left transition group">
+                <div class="w-9 h-9 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition">
+                  <i class="fa-solid fa-phone-volume"></i>
+                </div>
+                <h4 class="text-xs font-bold text-white">Hotline Directory</h4>
+                <p class="text-[10px] text-gray-400 mt-0.5">Tanod & Emergency</p>
+              </button>
+
+            </div>
+          </div>
+
+          <!-- COMPACT ANNOUNCEMENT FEED -->
+          <div class="bg-[#1e2638] border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-amber-400 text-xs"></i>
+                <h3 class="text-xs font-bold text-white uppercase tracking-wider">Barangay Bulletins</h3>
+              </div>
+              <button onclick="switchTab('community')" class="text-[11px] text-sky-400 hover:underline">View All</button>
+            </div>
+
+            <div class="bg-slate-900/70 border border-slate-800 p-3 rounded-xl space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-gray-400">
+                <span class="bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded font-bold uppercase">Health Advisory</span>
+                <span>Today</span>
+              </div>
+              <h4 class="text-xs font-bold text-white">Free Medical Mission at Zone 3 Gym</h4>
+              <p class="text-[11px] text-gray-400">Dental checkups, blood typing & medicine distribution this Saturday 8 AM.</p>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ==================== TAB 2: REQUEST DOCUMENT ==================== -->
+        <section id="tab-request" class="hidden space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-white">Request Barangay Document</h2>
+            <p class="text-[11px] text-gray-400">Submit official application for Barangay Lapasan Secretariat</p>
+          </div>
+
+          <form onsubmit="handleRequestSubmit(event)" class="bg-[#1e2638] border border-slate-800 rounded-2xl p-4 space-y-4">
+            
+            <div>
+              <label class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">1. Document Type *</label>
+              <select id="form-doc-type" required onchange="updateDocHint()" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white">
+                <option value="Barangay Clearance">Barangay Clearance (General / Employment)</option>
+                <option value="Certificate of Residency">Certificate of Residency</option>
+                <option value="Certificate of Indigency">Certificate of Indigency (Medical & Aid)</option>
+                <option value="First Time Job Seeker">First-Time Job Seeker (RA 11261 Free)</option>
+                <option value="Business Permit Clearance">Barangay Business Clearance</option>
+              </select>
+            </div>
+
+            <!-- Dynamic Hint Box -->
+            <div id="form-doc-hint" class="bg-slate-900/90 border border-slate-800 p-3 rounded-xl text-[11px] text-gray-300 flex items-start gap-2">
+              <i class="fa-solid fa-circle-info text-sky-400 mt-0.5"></i>
+              <span id="form-hint-text">Standard clearance requirement: Valid Resident ID on file.</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">2. Purpose of Request *</label>
+              <select id="form-doc-purpose" required class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white">
+                <option value="Local Employment Application">Local Employment Application</option>
+                <option value="Government ID Application">Government ID Application (Passport/SSS)</option>
+                <option value="Scholarship & Financial Aid">Scholarship & Financial Aid</option>
+                <option value="Bank Account Requirement">Bank Account Requirement</option>
+                <option value="Business Permit Renewal">Business Permit Renewal</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">3. Additional Remarks</label>
+              <textarea id="form-doc-notes" rows="2" placeholder="Specify employer name, school or details..." class="w-full bg-[#141c2e] border border-slate-700 rounded-xl p-3 text-xs text-white"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">4. Fulfillment Mode</label>
+              <select id="form-doc-mode" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="Digital PDF & On-Site Pickup">Digital PDF + Sealed On-Site Copy</option>
+                <option value="Digital Download Only">Digital E-Signed Copy Only</option>
+                <option value="Personal Pickup Only">Personal Pickup at Hall Window</option>
+              </select>
+            </div>
+
+            <!-- Mock File Upload -->
+            <div>
+              <label class="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">5. Requirement Attachment</label>
+              <div onclick="showToast('Simulated ID proof uploaded successfully!', 'success')" class="border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-xl p-3.5 text-center bg-[#141c2e] transition cursor-pointer">
+                <i class="fa-solid fa-cloud-arrow-up text-xl text-sky-400 mb-1"></i>
+                <p class="text-[11px] text-gray-300 font-semibold">Tap to attach Proof of ID / Billing</p>
+                <span class="text-[10px] text-emerald-400 font-bold block mt-1">✓ Resident ID Verified</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Submit Request</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- ==================== TAB 3: TRACK REQUESTS ==================== -->
+        <section id="tab-track" class="hidden space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-white">My Request Trackers</h2>
+            <p class="text-[11px] text-gray-400">Real-time status updates from Barangay Secretariat</p>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            <button onclick="filterTracker('ALL')" id="track-filter-ALL" class="bg-sky-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition shrink-0">
+              All (<span id="track-cnt-all">2</span>)
+            </button>
+            <button onclick="filterTracker('ACTIVE')" id="track-filter-ACTIVE" class="bg-slate-800 text-gray-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition shrink-0">
+              Active (<span id="track-cnt-active">1</span>)
+            </button>
+            <button onclick="filterTracker('READY')" id="track-filter-READY" class="bg-slate-800 text-gray-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition shrink-0">
+              Ready (<span id="track-cnt-ready">1</span>)
+            </button>
+          </div>
+
+          <!-- Request Cards Container -->
+          <div id="tracker-cards-container" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: COMMUNITY HUB ==================== -->
+        <section id="tab-community" class="hidden space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-white">Community & Emergency Hub</h2>
+            <p class="text-[11px] text-gray-400">Barangay advisories and 24/7 hotline contacts</p>
+          </div>
+
+          <!-- Emergency Dial Banner -->
+          <div class="bg-gradient-to-r from-red-950/80 via-[#1e2638] to-slate-900 border border-red-500/30 p-4 rounded-2xl space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                <i class="fa-solid fa-phone"></i> Emergency Dial
+              </span>
+              <span class="text-[10px] text-red-300 font-bold">24/7 Hotline</span>
+            </div>
+            <h3 class="text-xs font-bold text-white">Barangay Lapasan Command Center</h3>
+            <p class="text-[11px] text-gray-300">Tap below for direct contact with Tanod Outpost and Disaster Responders.</p>
+            <button onclick="openModal('modal-hotlines')" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider transition">
+              Open Emergency Numbers
+            </button>
+          </div>
+
+          <!-- Announcement List -->
+          <div class="space-y-3">
+            <div class="bg-[#1e2638] border border-slate-800 p-4 rounded-2xl space-y-2">
+              <span class="bg-sky-500/20 text-sky-400 text-[9px] font-bold px-2 py-0.5 rounded uppercase">Public Notice</span>
+              <h4 class="text-xs font-bold text-white">Youth Sports League Registration</h4>
+              <p class="text-[11px] text-gray-300">SK Lapasan opens registration for Inter-Zone Basketball & Volleyball at Barangay Hall.</p>
+            </div>
+
+            <div class="bg-[#1e2638] border border-slate-800 p-4 rounded-2xl space-y-2">
+              <span class="bg-emerald-500/20 text-emerald-400 text-[9px] font-bold px-2 py-0.5 rounded uppercase">Eco Taskforce</span>
+              <h4 class="text-xs font-bold text-white">Coastal Cleanup Drive</h4>
+              <p class="text-[11px] text-gray-300">Monthly shoreline cleanup this Sunday 6:00 AM at Zone 1 Plaza.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: PROFILE & SETTINGS ==================== -->
+        <section id="tab-profile" class="hidden space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-white">Resident Profile</h2>
+            <p class="text-[11px] text-gray-400">Manage demographic details & settings</p>
+          </div>
+
+          <!-- Profile Header Card -->
+          <div class="bg-[#1e2638] border border-slate-800 rounded-2xl p-4 flex items-center gap-3">
+            <div id="prof-avatar-bg" class="w-14 h-14 rounded-full bg-sky-500/20 border-2 border-sky-400/40 text-sky-400 font-bold flex items-center justify-center text-xl shrink-0">
+              <span id="prof-avatar-icon"><i class="fa-solid fa-user-large"></i></span>
+            </div>
+            <div>
+              <h3 id="prof-display-name" class="text-sm font-bold text-white">Athea Salinas</h3>
+              <p id="prof-display-id" class="text-xs font-mono text-sky-400">BL-2026-8849</p>
+              <span class="inline-block bg-emerald-500/20 text-emerald-400 text-[9px] font-bold px-2 py-0.5 rounded-full mt-0.5">
+                ✓ Verified Resident
+              </span>
+            </div>
+          </div>
+
+          <!-- Editable Profile Form -->
+          <form onsubmit="saveProfile(event)" class="bg-[#1e2638] border border-slate-800 rounded-2xl p-4 space-y-3.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Full Name</label>
+              <input type="text" id="prof-input-name" value="Athea Salinas" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+
+            <!-- PROFILE GENDER TOGGLE -->
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-300 mb-1">Gender</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="prof-gender-male" onclick="setProfileGender('Male')" class="gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold text-gray-400 transition">
+                  <i class="fa-solid fa-mars text-sky-400"></i>
+                  <span>Male</span>
+                </button>
+                <button type="button" id="prof-gender-female" onclick="setProfileGender('Female')" class="gender-btn selected-female flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold transition">
+                  <i class="fa-solid fa-venus text-pink-400"></i>
+                  <span>Female</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-300 mb-1">Zone / Purok</label>
+                <select id="prof-input-zone" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+                  <option value="Zone 1, Lapasan">Zone 1, Lapasan</option>
+                  <option value="Zone 2, Lapasan">Zone 2, Lapasan</option>
+                  <option value="Zone 3, Lapasan">Zone 3, Lapasan</option>
+                  <option value="Zone 4, Lapasan" selected>Zone 4, Lapasan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-300 mb-1">Mobile Number</label>
+                <input type="text" id="prof-input-phone" value="0917-882-9102" class="w-full bg-[#141c2e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider shadow">
+              Save Profile Changes
+            </button>
+          </form>
+
+          <!-- Log Out Button -->
+          <button onclick="handleLogout()" class="w-full bg-slate-800 hover:bg-red-600/90 text-red-400 hover:text-white font-bold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-2 border border-slate-700">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Log Out Account</span>
+          </button>
+        </section>
+
+      </main>
+
+      <!-- FIXED MOBILE BOTTOM TAB NAVIGATION BAR -->
+      <nav class="bg-[#141c2e]/95 backdrop-blur-lg border-t border-slate-800 px-2 py-2 flex items-center justify-around shrink-0 z-40">
+        <button onclick="switchTab('home')" id="nav-tab-home" class="tab-item active-tab flex flex-col items-center justify-center w-14 py-0.5 text-gray-400 transition">
+          <i class="fa-solid fa-house text-base mb-0.5"></i>
+          <span class="text-[9px] font-medium">Home</span>
+        </button>
+
+        <button onclick="switchTab('request')" id="nav-tab-request" class="tab-item flex flex-col items-center justify-center w-14 py-0.5 text-gray-400 transition">
+          <i class="fa-solid fa-file-circle-plus text-base mb-0.5"></i>
+          <span class="text-[9px] font-medium">Request</span>
+        </button>
+
+        <button onclick="switchTab('track')" id="nav-tab-track" class="tab-item flex flex-col items-center justify-center w-14 py-0.5 text-gray-400 transition relative">
+          <div class="relative">
+            <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i>
+            <span id="tab-badge-count" class="absolute -top-1 -right-2 bg-sky-500 text-slate-950 font-bold text-[8px] w-3.5 h-3.5 rounded-full flex items-center justify-center">1</span>
+          </div>
+          <span class="text-[9px] font-medium">Track</span>
+        </button>
+
+        <button onclick="switchTab('community')" id="nav-tab-community" class="tab-item flex flex-col items-center justify-center w-14 py-0.5 text-gray-400 transition">
+          <i class="fa-solid fa-bullhorn text-base mb-0.5"></i>
+          <span class="text-[9px] font-medium">Community</span>
+        </button>
+
+        <button onclick="switchTab('profile')" id="nav-tab-profile" class="tab-item flex flex-col items-center justify-center w-14 py-0.5 text-gray-400 transition">
+          <i class="fa-solid fa-user text-base mb-0.5"></i>
+          <span class="text-[9px] font-medium">Profile</span>
+        </button>
+      </nav>
+
+    </div>
+
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL 1: ENLARGED QR CODE VIEWER -->
+  <div id="modal-qr" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#1e2638] border border-slate-700 rounded-3xl max-w-xs w-full p-6 text-center space-y-4 shadow-2xl relative">
+      <button onclick="closeModal('modal-qr')" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      
+      <div class="w-10 h-10 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-solid fa-qrcode"></i>
+      </div>
+      
+      <div>
+        <h3 class="text-sm font-bold text-white">Resident QR Control Pass</h3>
+        <p class="text-[11px] text-gray-400">Scan at Barangay Lapasan Security Window</p>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-2xl inline-block shadow-inner">
+        <svg class="w-40 h-40 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+          <path d="M0,0 h35 v35 h-35 z M10,10 v15 h15 v-15 z M65,0 h35 v35 h-35 z M75,10 v15 h15 v-15 z M0,65 h35 v35 h-35 z M10,75 v15 h15 v-15 z M45,10 h10 v10 h-10 z M45,35 h20 v10 h-20 z M35,65 h10 v20 h-10 z M65,65 h15 v10 h-15 z M85,75 h15 v25 h-15 z M50,85 h25 v15 h-25 z" />
+        </svg>
+      </div>
+
+      <p id="modal-qr-id" class="text-xs font-mono font-bold tracking-widest text-sky-400">BL-2026-8849</p>
+
+      <button onclick="closeModal('modal-qr')" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-xl text-xs">
+        Close QR Window
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EMERGENCY HOTLINES DIRECTORY -->
+  <div id="modal-hotlines" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#1e2638] border border-slate-700 rounded-3xl max-w-xs w-full p-5 space-y-3.5 shadow-2xl relative">
+      <button onclick="closeModal('modal-hotlines')" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2.5">
+        <div class="w-8 h-8 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-phone-volume"></i>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-white">Lapasan Emergency Contacts</h3>
+          <p class="text-[10px] text-gray-400">24/7 Hotline Dispatchers</p>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center justify-between p-2.5 bg-slate-900/90 rounded-xl border border-slate-800">
+          <div>
+            <h4 class="font-bold text-white text-[11px]">Barangay Tanod Outpost</h4>
+            <p class="text-[10px] font-mono text-gray-400">0917-800-TANOD</p>
+          </div>
+          <a href="tel:091780082663" class="bg-red-600 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] flex items-center gap-1">
+            <i class="fa-solid fa-phone"></i> Call
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 bg-slate-900/90 rounded-xl border border-slate-800">
+          <div>
+            <h4 class="font-bold text-white text-[11px]">BDRRMO Disaster Unit</h4>
+            <p class="text-[10px] font-mono text-gray-400">0922-999-LAPASAN</p>
+          </div>
+          <a href="tel:09229995272" class="bg-red-600 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] flex items-center gap-1">
+            <i class="fa-solid fa-phone"></i> Call
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 bg-slate-900/90 rounded-xl border border-slate-800">
+          <div>
+            <h4 class="font-bold text-white text-[11px]">Barangay Health Center</h4>
+            <p class="text-[10px] font-mono text-gray-400">(088) 856-4029</p>
+          </div>
+          <a href="tel:0888564029" class="bg-sky-600 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] flex items-center gap-1">
+            <i class="fa-solid fa-phone"></i> Call
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 bg-slate-900/90 rounded-xl border border-slate-800">
+          <div>
+            <h4 class="font-bold text-white text-[11px]">Police Station 3 (Lapasan)</h4>
+            <p class="text-[10px] font-mono text-gray-400">(088) 857-3211</p>
+          </div>
+          <a href="tel:0888573211" class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] flex items-center gap-1">
+            <i class="fa-solid fa-phone"></i> Call
+          </a>
+        </div>
+      </div>
+
+      <button onclick="closeModal('modal-hotlines')" class="w-full bg-slate-800 hover:bg-slate-700 text-gray-300 font-semibold py-2 rounded-xl text-xs">
+        Close Directory
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DIGITAL CERTIFICATE PREVIEW -->
+  <div id="modal-certificate" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#1e2638] border border-slate-700 rounded-3xl max-w-xs w-full p-5 space-y-3 shadow-2xl relative">
+      <button onclick="closeModal('modal-certificate')" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+          <i class="fa-solid fa-circle-check"></i> E-CLEARANCE READY
+        </span>
+        <span id="cert-ref-code" class="text-[10px] font-mono text-gray-400">REF: BL-REQ-9901</span>
+      </div>
+
+      <!-- Printable Certificate Box -->
+      <div id="printable-certificate" class="bg-slate-50 text-slate-900 rounded-xl p-4 border-2 border-slate-300 font-sans space-y-2 text-center text-xs">
+        <p class="text-[8px] uppercase font-bold text-slate-500">Republic of the Philippines • Cagayan de Oro City</p>
+        <h2 class="text-[11px] font-extrabold text-slate-900">BARANGAY LAPASAN E-CLEARANCE</h2>
+        <div class="w-10 h-0.5 bg-blue-600 mx-auto"></div>
+        <p class="text-[10px] text-slate-700 leading-snug text-left pt-1">
+          This certifies that <strong id="cert-name" class="underline uppercase">ATHEA SALINAS</strong> (<span id="cert-gender">Female</span>, Zone 4) has been verified and cleared for <strong id="cert-purpose">Local Employment Application</strong>.
+        </p>
+        <div class="pt-2 flex justify-between items-end text-[8px] text-slate-600">
+          <span>QR Verification Enabled</span>
+          <span class="font-bold uppercase">Hon. Barangay Captain</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="window.print()" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+          <i class="fa-solid fa-print"></i> Print / Save PDF
+        </button>
+        <button onclick="closeModal('modal-certificate')" class="bg-slate-800 hover:bg-slate-700 text-gray-300 font-semibold px-3 py-2 rounded-xl text-xs">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT LOGIC ==================== -->
+  <script>
+    // State Data
+    const appState = {
+      user: {
+        name: "Athea Salinas",
+        id: "BL-2026-8849",
+        zone: "Zone 4, Lapasan",
+        phone: "0917-882-9102",
+        gender: "Female"
+      },
+      activeTab: "home",
+      trackerFilter: "ALL",
+      requests: [
+        {
+          id: "BL-REQ-9901",
+          docType: "Barangay Clearance",
+          purpose: "Local Employment Application",
+          date: "Nov 23, 2026",
+          statusStep: 3, // 0: Submitted, 1: Verification, 2: Processing, 3: Ready
+          statusText: "Ready for Download / Pickup",
+          pickupMode: "Digital PDF & On-Site Pickup"
+        },
+        {
+          id: "BL-REQ-9884",
+          docType: "Certificate of Residency",
+          purpose: "Government ID Application",
+          date: "Nov 22, 2026",
+          statusStep: 1,
+          statusText: "Under Staff Verification",
+          pickupMode: "Digital Download Only"
+        }
+      ]
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+      updateUserUI();
+      renderTrackerCards();
+    });
+
+    // Auth View Switcher
+    function switchAuthView(view) {
+      const loginBtn = document.getElementById("auth-btn-login");
+      const regBtn = document.getElementById("auth-btn-register");
+      const loginForm = document.getElementById("auth-form-login");
+      const regForm = document.getElementById("auth-form-register");
+      const forgotForm = document.getElementById("auth-form-forgot");
+
+      loginForm.classList.add("hidden");
+      regForm.classList.add("hidden");
+      forgotForm.classList.add("hidden");
+
+      if (view === 'login') {
+        loginBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all text-white bg-sky-600 shadow-md";
+        regBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all text-gray-400 hover:text-white";
+        loginForm.classList.remove("hidden");
+      } else if (view === 'register') {
+        regBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all text-white bg-sky-600 shadow-md";
+        loginBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all text-gray-400 hover:text-white";
+        regForm.classList.remove("hidden");
+      } else if (view === 'forgot') {
+        forgotForm.classList.remove("hidden");
+      }
+    }
+
+    // Gender Selection Handlers
+    function setRegGender(gender) {
+      appState.user.gender = gender;
+      const maleBtn = document.getElementById("reg-gender-male");
+      const femaleBtn = document.getElementById("reg-gender-female");
+      
+      if (gender === 'Male') {
+        maleBtn.className = "gender-btn selected-male flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold transition";
+        femaleBtn.className = "gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold text-gray-400 transition";
+      } else {
+        femaleBtn.className = "gender-btn selected-female flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold transition";
+        maleBtn.className = "gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold text-gray-400 transition";
+      }
+      updateUserUI();
+    }
+
+    function setProfileGender(gender) {
+      appState.user.gender = gender;
+      const maleBtn = document.getElementById("prof-gender-male");
+      const femaleBtn = document.getElementById("prof-gender-female");
+      
+      if (gender === 'Male') {
+        maleBtn.className = "gender-btn selected-male flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold transition";
+        femaleBtn.className = "gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold text-gray-400 transition";
+      } else {
+        femaleBtn.className = "gender-btn selected-female flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold transition";
+        maleBtn.className = "gender-btn flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-700 bg-[#141c2e] text-xs font-semibold text-gray-400 transition";
+      }
+      updateUserUI();
+    }
+
+    // Login & Register Form Actions
+    function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById("auth-container").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      updateUserUI();
+      renderTrackerCards();
+      showToast(`Welcome back, ${appState.user.name}!`, "success");
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const fname = document.getElementById("reg-fname").value;
+      const lname = document.getElementById("reg-lname").value;
+      const zone = document.getElementById("reg-zone").value;
+      
+      appState.user.name = `${fname} ${lname}`;
+      appState.user.zone = zone;
+      appState.user.id = `BL-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      document.getElementById("auth-container").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      updateUserUI();
+      renderTrackerCards();
+      showToast("Account registered successfully!", "success");
+    }
+
+    function handleForgot(e) {
+      e.preventDefault();
+      showToast("Password recovery code sent via SMS!", "info");
+      switchAuthView('login');
+    }
+
+    function handleLogout() {
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("auth-container").classList.remove("hidden");
+      showToast("Logged out of E-Baryo Portal.", "info");
+    }
+
+    // Update Profile UI Across All Views
+    function updateUserUI() {
+      const u = appState.user;
+      const isMale = u.gender === "Male";
+
+      // Home Screen
+      document.getElementById("home-greeting-name").innerText = u.name;
+      document.getElementById("home-greeting-zone").innerText = `${u.zone.split(',')[0]} • Lapasan, CDO`;
+
+      // Digital ID Card
+      document.getElementById("card-resident-name").innerText = u.name.toUpperCase();
+      document.getElementById("card-zone-badge").innerText = u.zone.split(',')[0];
+      document.getElementById("card-gender-badge").innerText = u.gender;
+      document.getElementById("card-id-num").innerText = u.id;
+      document.getElementById("modal-qr-id").innerText = u.id;
+
+      // Avatar Icon Styling
+      const cardAvatar = document.getElementById("card-avatar-icon");
+      const profAvatar = document.getElementById("prof-avatar-icon");
+
+      if (isMale) {
+        cardAvatar.innerHTML = `<i class="fa-solid fa-[#0ea5e9] fa-user-tie"></i>`;
+        profAvatar.innerHTML = `<i class="fa-solid fa-[#0ea5e9] fa-user-tie"></i>`;
+      } else {
+        cardAvatar.innerHTML = `<i class="fa-solid fa-[#ec4899] fa-user"></i>`;
+        profAvatar.innerHTML = `<i class="fa-solid fa-[#ec4899] fa-user"></i>`;
+      }
+
+      // Profile View
+      document.getElementById("prof-display-name").innerText = u.name;
+      document.getElementById("prof-display-id").innerText = u.id;
+      document.getElementById("prof-input-name").value = u.name;
+      document.getElementById("prof-input-zone").value = u.zone;
+      document.getElementById("prof-input-phone").value = u.phone;
+    }
+
+    // Bottom Navigation Tab Engine
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      
+      ['home', 'request', 'track', 'community', 'profile'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+        document.getElementById(`nav-tab-${t}`).classList.remove("active-tab");
+      });
+
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+      document.getElementById(`nav-tab-${tabId}`).classList.add("active-tab");
+    }
+
+    function quickRequest(docType) {
+      switchTab('request');
+      const select = document.getElementById("form-doc-type");
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value.includes(docType)) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+      updateDocHint();
+    }
+
+    function updateDocHint() {
+      const type = document.getElementById("form-doc-type").value;
+      const hint = document.getElementById("form-hint-text");
+      if (type.includes("Clearance")) {
+        hint.innerText = "Valid ID requirement. Standard clearance processing fee waived for Lapasan residents.";
+      } else if (type.includes("Indigency")) {
+        hint.innerText = "Used for hospital aid, DSWD, or scholarship applications.";
+      } else if (type.includes("First Time Job Seeker")) {
+        hint.innerText = "Free certification under RA 11261 for first-time workers.";
+      } else {
+        hint.innerText = "Valid proof of billing or address verification required.";
+      }
+    }
+
+    function handleRequestSubmit(e) {
+      e.preventDefault();
+      const docType = document.getElementById("form-doc-type").value;
+      const purpose = document.getElementById("form-doc-purpose").value;
+      const pickupMode = document.getElementById("form-doc-mode").value;
+
+      const newReq = {
+        id: `BL-REQ-${Math.floor(9000 + Math.random() * 999)}`,
+        docType: docType,
+        purpose: purpose,
+        date: "Just now",
+        statusStep: 0,
+        statusText: "Submitted & Pending Staff Queue",
+        pickupMode: pickupMode
+      };
+
+      appState.requests.unshift(newReq);
+      renderTrackerCards();
+      showToast("Document request submitted successfully!", "success");
+      switchTab('track');
+    }
+
+    // Request Tracker Rendering
+    function renderTrackerCards() {
+      const container = document.getElementById("tracker-cards-container");
+      
+      let filtered = appState.requests;
+      if (appState.trackerFilter === 'ACTIVE') {
+        filtered = appState.requests.filter(r => r.statusStep < 3);
+      } else if (appState.trackerFilter === 'READY') {
+        filtered = appState.requests.filter(r => r.statusStep === 3);
+      }
+
+      document.getElementById("track-cnt-all").innerText = appState.requests.length;
+      document.getElementById("track-cnt-active").innerText = appState.requests.filter(r => r.statusStep < 3).length;
+      document.getElementById("track-cnt-ready").innerText = appState.requests.filter(r => r.statusStep === 3).length;
+      document.getElementById("tab-badge-count").innerText = appState.requests.filter(r => r.statusStep < 3).length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#1e2638] border border-slate-800 rounded-2xl p-6 text-center text-gray-400 space-y-1">
+            <i class="fa-solid fa-folder-open text-2xl text-gray-600"></i>
+            <p class="text-xs">No document requests in this filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const steps = ["Submitted", "Verified", "Processing", "Ready"];
+
+      container.innerHTML = filtered.map(r => `
+        <div class="bg-[#1e2638] border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[10px] font-mono text-sky-400 font-bold">${r.id}</span>
+              <h3 class="text-xs font-bold text-white mt-0.5">${r.docType}</h3>
+              <p class="text-[10px] text-gray-400">${r.purpose}</p>
+            </div>
+            ${r.statusStep === 3 ? `
+              <button onclick="openCertificateModal('${r.id}', '${r.docType}', '${r.purpose}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-xl text-[10px] flex items-center gap-1">
+                <i class="fa-solid fa-file-pdf"></i> E-Clearance
+              </button>
+            ` : `
+              <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                In Queue
+              </span>
+            `}
+          </div>
+
+          <!-- Step Indicator -->
+          <div class="grid grid-cols-4 gap-1 text-center pt-1">
+            ${steps.map((st, idx) => `
+              <div>
+                <div class="h-1.5 rounded-full ${idx <= r.statusStep ? 'bg-sky-400' : 'bg-slate-800'}"></div>
+                <span class="text-[8px] font-semibold block mt-1 ${idx === r.statusStep ? 'text-sky-400' : 'text-gray-500'}">${st}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterTracker(filter) {
+      appState.trackerFilter = filter;
+      ['ALL', 'ACTIVE', 'READY'].forEach(f => {
+        const btn = document.getElementById(`track-filter-${f}`);
+        if (f === filter) {
+          btn.className = "bg-sky-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition shrink-0";
+        } else {
+          btn.className = "bg-slate-800 text-gray-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition shrink-0";
+        }
+      });
+      renderTrackerCards();
+    }
+
+    function openCertificateModal(id, docType, purpose) {
+      document.getElementById("cert-ref-code").innerText = `REF: ${id}`;
+      document.getElementById("cert-name").innerText = appState.user.name;
+      document.getElementById("cert-gender").innerText = appState.user.gender;
+      document.getElementById("cert-purpose").innerText = purpose;
+      openModal('modal-certificate');
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      appState.user.name = document.getElementById("prof-input-name").value;
+      appState.user.zone = document.getElementById("prof-input-zone").value;
+      appState.user.phone = document.getElementById("prof-input-phone").value;
+      updateUserUI();
+      showToast("Profile changes saved successfully!", "success");
+    }
+
+    // Modal Helpers
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    // Toast Engine
+    let toastTimeout;
+    function showToast(msg, type = "info") {
+      clearTimeout(toastTimeout);
+      const toast = document.getElementById("toast");
+      const title = document.getElementById("toast-title");
+      const text = document.getElementById("toast-message");
+      const icon = document.getElementById("toast-icon");
+
+      text.innerText = msg;
+      if (type === "success") {
+        title.innerText = "SUCCESS";
+        title.className = "text-[11px] font-bold text-emerald-400 uppercase tracking-wider";
+        icon.className = "w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-sm";
+        icon.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+      } else {
+        title.innerText = "NOTICE";
+        title.className = "text-[11px] font-bold text-sky-400 uppercase tracking-wider";
+        icon.className = "w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 text-sm";
+        icon.innerHTML = `<i class="fa-solid fa-bell"></i>`;
+      }
+
+      toast.classList.remove("-translate-y-24", "opacity-0");
+      toast.classList.add("translate-y-0", "opacity-100");
+
+      toastTimeout = setTimeout(hideToast, 3500);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById("toast");
+      toast.classList.add("-translate-y-24", "opacity-0");
+      toast.classList.remove("translate-y-0", "opacity-100");
+    }
+  </script>
+</body>
+</html>
